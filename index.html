@@ -1,0 +1,713 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Condense | Beta Billing Calculator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font: 15px system-ui, sans-serif;
+            background: #f4f6fa;
+            color: #172338;
+            margin: 0;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+            padding: 32px 20px;
+        }
+
+        h1 {
+            font-size: 30px;
+            margin: 0;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin: 0 0 18px;
+        }
+
+        p {
+            color: #64748b;
+        }
+
+        section {
+            background: white;
+            border: 1px solid #dce3ec;
+            border-radius: 14px;
+            padding: 24px;
+            margin: 18px 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        input, select {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font: inherit;
+            color: inherit;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid #174baf;
+            outline-offset: 1px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td, th {
+            text-align: left;
+            padding: 12px 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        td:last-child, th:last-child {
+            text-align: right;
+        }
+
+        .metric {
+            background: #f1f5f9;
+            padding: 16px;
+            border-radius: 10px;
+        }
+
+        .metric strong {
+            display: block;
+            font-size: 26px;
+            margin-top: 8px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: white;
+            color: #172338;
+            cursor: pointer;
+            margin: 5px 5px 0 0;
+        }
+
+        button.primary {
+            background: #174baf;
+            color: white;
+            border-color: #174baf;
+        }
+
+        progress {
+            width: 100%;
+            height: 16px;
+            accent-color: #174baf;
+        }
+
+        .scroll {
+            overflow-x: auto;
+        }
+
+        .note {
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        #warning {
+            color: #b45309;
+        }
+
+        @media (max-width: 600px) {
+            section {
+                padding: 15px;
+            }
+
+            td, th {
+                padding: 8px 4px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main>
+
+    <h1>Condense Beta Billing Calculator</h1>
+
+    <p>
+        Configure resource usage and billing rates
+        to estimate wallet sustainability.
+    </p>
+
+    <!-- Plan Configuration -->
+
+    <section>
+        <h2>1. Plan Configuration</h2>
+        <div class="grid" id="plan"></div>
+    </section>
+
+    <!-- Resource Usage and Rates -->
+
+    <section>
+        <h2>2. Resource Usage and Billing Rates</h2>
+
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Resource</th>
+                        <th>Usage</th>
+                        <th>Billing Rate ($)</th>
+                    </tr>
+                </thead>
+
+                <tbody id="resources"></tbody>
+            </table>
+        </div>
+
+        <label style="margin-top: 16px">
+            AI Token Usage Period
+
+            <select id="period">
+                <option value="trial">Entire Trial</option>
+                <option value="daily">Per Day</option>
+            </select>
+        </label>
+
+        <p id="warning"></p>
+    </section>
+
+    <!-- Billing Summary -->
+
+    <section>
+        <h2>3. Billing Summary</h2>
+
+        <div class="grid" id="metrics"></div>
+
+        <p id="coverage"></p>
+
+        <progress id="bar" max="100" value="0"></progress>
+    </section>
+
+    <!-- Cost Breakdown -->
+
+    <section>
+        <h2>4. Detailed Cost Breakdown</h2>
+
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Resource</th>
+                        <th>Daily Cost</th>
+                        <th>Trial Cost</th>
+                        <th>Share</th>
+                    </tr>
+                </thead>
+
+                <tbody id="breakdown"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Free Plan Limits -->
+
+    <section>
+        <h2>5. Free Plan Limits</h2>
+
+        <table>
+            <tbody>
+                <tr>
+                    <td>Monthly Fee</td>
+                    <td>$0</td>
+                </tr>
+                <tr>
+                    <td>Maximum Environments</td>
+                    <td>1</td>
+                </tr>
+                <tr>
+                    <td>Maximum Users</td>
+                    <td>5</td>
+                </tr>
+                <tr>
+                    <td>Maximum Services / Environment</td>
+                    <td>10</td>
+                </tr>
+                <tr>
+                    <td>Maximum CPU / Environment</td>
+                    <td>2 vCPU</td>
+                </tr>
+                <tr>
+                    <td>Maximum RAM / Environment</td>
+                    <td>16 GB</td>
+                </tr>
+                <tr>
+                    <td>Daily MCP Quota</td>
+                    <td>200 calls</td>
+                </tr>
+                <tr>
+                    <td>Total MCP Quota During Trial</td>
+                    <td id="mcpTotal">6000 calls</td>
+                </tr>
+                <tr>
+                    <td>In-draft Application Cleanup</td>
+                    <td>7 days</td>
+                </tr>
+                <tr>
+                    <td>Billing Mode</td>
+                    <td>Automatic</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- Actions -->
+
+    <section>
+        <h2>6. Actions</h2>
+
+        <button id="copy" class="primary">
+            Copy Estimate
+        </button>
+
+        <button id="resetRates">
+            Reset Rates
+        </button>
+
+        <button id="reset">
+            Reset All
+        </button>
+
+        <p id="status" role="status"></p>
+
+        <p class="note">
+            <strong>Calculation assumptions:</strong>
+            CPU, RAM and network are billed during active
+            running hours. Storage is billed 24 hours per day.
+            AI tokens are distributed evenly over the selected
+            period. No grant renewal or separate MCP charge
+            is assumed. Actual access is limited by trial expiry.
+        </p>
+    </section>
+
+</main>
+
+<script>
+
+    // Default Master Rate Card
+    // Resource, Usage Unit, Rate Unit, Default Usage, Default Rate
+
+    const rows = [
+        ["Compute", "vCPU", "vCPU-hour", 2, 0.0055608],
+        ["Memory", "GB", "GB-hour", 16, 0.0055608],
+        ["Storage", "GB", "GB-hour", 0, 0.0002397],
+        ["Network Egress", "GB/hour", "GB-hour", 0, 0.0000384],
+        ["AI Input Tokens", "Tokens", "1,000 tokens", 0, 0.0004200],
+        ["AI Output Tokens", "Tokens", "1,000 tokens", 0, 0.0016800]
+    ];
+
+    const $ = id => document.getElementById(id);
+
+    // Generate editable input fields
+
+    const field = (id, value, label, max = "") => `
+        <label>
+            ${label}
+            <input
+                id="${id}"
+                type="number"
+                min="0"
+                ${max}
+                step="any"
+                value="${value}"
+            >
+        </label>
+    `;
+
+    // Plan configuration
+
+    $("plan").innerHTML =
+        field("grant", 22, "Monthly Grant ($)") +
+        field("days", 30, "Trial Period (Days)") +
+        field("hours", 24, "Running Hours / Day", 'max="24"');
+
+    // Resource usage and rate configuration
+
+    $("resources").innerHTML = rows.map((r, i) => `
+        <tr>
+            <td>${r[0]}</td>
+
+            <td>
+                ${field("u" + i, r[3], r[1])}
+            </td>
+
+            <td>
+                ${field("r" + i, r[4], "$/" + r[2])}
+            </td>
+        </tr>
+    `).join("");
+
+    const inputs = [
+        ...document.querySelectorAll("input, select")
+    ];
+
+    const num = id =>
+        Math.max(0, Number($(id).value) || 0);
+
+    const money = (n, decimals = 2) =>
+        "$" + n.toFixed(decimals);
+
+    let report = "";
+
+    // Main billing calculation
+
+    function calc() {
+
+        const grant = num("grant");
+        const days = Math.max(1, num("days"));
+        const hours = Math.min(24, num("hours"));
+
+        const aiPeriod = $("period").value;
+
+        // Calculate daily costs
+
+        const computeCost =
+            num("u0") * num("r0") * hours;
+
+        const memoryCost =
+            num("u1") * num("r1") * hours;
+
+        const storageCost =
+            num("u2") * num("r2") * 24;
+
+        const networkCost =
+            num("u3") * num("r3") * hours;
+
+        const aiInputCost =
+            (num("u4") / 1000) * num("r4") /
+            (aiPeriod === "trial" ? days : 1);
+
+        const aiOutputCost =
+            (num("u5") / 1000) * num("r5") /
+            (aiPeriod === "trial" ? days : 1);
+
+        const costs = [
+            computeCost,
+            memoryCost,
+            storageCost,
+            networkCost,
+            aiInputCost,
+            aiOutputCost
+        ];
+
+        const dailyCost = costs.reduce(
+            (a, b) => a + b, 0
+        );
+
+        const totalCost = dailyCost * days;
+
+        const sustainability =
+            dailyCost > 0
+                ? grant / dailyCost
+                : Infinity;
+
+        const additionalGrant =
+            Math.max(0, totalCost - grant);
+
+        const remainingWallet =
+            Math.max(0, grant - totalCost);
+
+        // Billing summary metrics
+
+        const metrics = [
+            [
+                "Wallet Sustainability",
+                isFinite(sustainability)
+                    ? sustainability.toFixed(2) + " days"
+                    : "Unlimited"
+            ],
+            [
+                "Daily Expenditure",
+                money(dailyCost, 4)
+            ],
+            [
+                days + "-Day Expenditure",
+                money(totalCost)
+            ],
+            [
+                "Available Grant",
+                money(grant)
+            ],
+            [
+                "Additional Grant Required",
+                money(additionalGrant)
+            ],
+            [
+                "Remaining Wallet",
+                money(remainingWallet)
+            ]
+        ];
+
+        $("metrics").innerHTML = metrics.map((m, i) => {
+
+            let color = "#172338";
+
+            if (i === 0) {
+                color = sustainability >= days
+                    ? "#15803d"
+                    : "#dc2626";
+            }
+
+            if (i === 4) {
+                color = additionalGrant > 0
+                    ? "#dc2626"
+                    : "#15803d";
+            }
+
+            return `
+                <div class="metric">
+                    <label>${m[0]}</label>
+                    <strong style="color: ${color}">
+                        ${m[1]}
+                    </strong>
+                </div>
+            `;
+
+        }).join("");
+
+        // Trial coverage
+
+        const coverage = Math.min(
+            100,
+            sustainability / days * 100
+        );
+
+        $("bar").value = coverage;
+
+        $("bar").style.accentColor =
+            sustainability >= days
+                ? "#15803d"
+                : "#d97706";
+
+        $("coverage").textContent =
+            coverage.toFixed(1) +
+            "% of trial covered. " +
+            (
+                sustainability >= days
+                    ? "Grant covers the full trial."
+                    : "Wallet exhausted " +
+                      (days - sustainability).toFixed(2) +
+                      " days before trial expiry."
+            );
+
+        // Resource limit warning
+
+        $("warning").textContent =
+            num("u0") > 2 || num("u1") > 16
+                ? "Allocation exceeds current free plan limits."
+                : "";
+
+        // MCP quota
+
+        $("mcpTotal").textContent =
+            (200 * days).toLocaleString() + " calls";
+
+        // Detailed cost breakdown
+
+        $("breakdown").innerHTML = rows.map((r, i) => `
+            <tr>
+                <td>${r[0]}</td>
+
+                <td>
+                    ${money(costs[i], 4)}
+                </td>
+
+                <td>
+                    ${money(costs[i] * days)}
+                </td>
+
+                <td>
+                    ${
+                        dailyCost > 0
+                            ? (100 * costs[i] / dailyCost).toFixed(1)
+                            : "0"
+                    }%
+                </td>
+            </tr>
+        `).join("") + `
+            <tr>
+                <th>Total</th>
+                <th>${money(dailyCost, 4)}</th>
+                <th>${money(totalCost)}</th>
+                <th>${dailyCost > 0 ? 100 : 0}%</th>
+            </tr>
+        `;
+
+        // Generate copyable report
+
+        report = [
+            "CONDENSE BETA BILLING ESTIMATE",
+            "",
+            "PLAN CONFIGURATION",
+            "Monthly Grant: " + money(grant),
+            "Trial Period: " + days + " days",
+            "Running Hours / Day: " + hours,
+            "AI Usage Period: " + aiPeriod,
+            "",
+            "RESOURCE COST BREAKDOWN",
+            ...rows.map((r, i) =>
+                `${r[0]}: ${num("u" + i)} ${r[1]} ` +
+                `@ $${num("r" + i)}/${r[2]} ` +
+                `= ${money(costs[i] * days)}`
+            ),
+            "",
+            "BILLING SUMMARY",
+            ...metrics.map(m => m.join(": "))
+        ].join("\n");
+
+        // Save configuration in browser
+
+        try {
+            localStorage.setItem(
+                "condense-billing-v1",
+                JSON.stringify(
+                    Object.fromEntries(
+                        inputs.map(e => [e.id, e.value])
+                    )
+                )
+            );
+        } catch (error) {
+            console.warn("Local storage unavailable.");
+        }
+    }
+
+    // Restore saved configuration
+
+    try {
+
+        const saved = JSON.parse(
+            localStorage.getItem("condense-billing-v1") || "{}"
+        );
+
+        inputs.forEach(e => {
+            if (saved[e.id] != null) {
+                e.value = saved[e.id];
+            }
+        });
+
+    } catch (error) {
+        console.warn("Unable to restore configuration.");
+    }
+
+    // Recalculate whenever any input changes
+
+    inputs.forEach(e =>
+        e.addEventListener("input", calc)
+    );
+
+    // Reset billing rates only
+
+    $("resetRates").onclick = () => {
+
+        rows.forEach((r, i) => {
+            $("r" + i).value = r[4];
+        });
+
+        $("status").textContent =
+            "Default billing rates restored.";
+
+        calc();
+    };
+
+    // Reset all configurations
+
+    $("reset").onclick = () => {
+
+        $("grant").value = 22;
+        $("days").value = 30;
+        $("hours").value = 24;
+        $("period").value = "trial";
+
+        rows.forEach((r, i) => {
+            $("u" + i).value = r[3];
+            $("r" + i).value = r[4];
+        });
+
+        $("status").textContent =
+            "All configurations reset.";
+
+        calc();
+    };
+
+    // Copy billing estimate
+
+    $("copy").onclick = async () => {
+
+        try {
+
+            await navigator.clipboard.writeText(report);
+
+            $("status").textContent =
+                "Billing estimate copied to clipboard.";
+
+        } catch (error) {
+
+            $("status").textContent =
+                "Clipboard unavailable. Copy the report below.";
+
+            const textarea = document.createElement("textarea");
+
+            textarea.value = report;
+            textarea.style.width = "100%";
+            textarea.style.height = "200px";
+            textarea.readOnly = true;
+
+            $("status").replaceChildren(
+                document.createTextNode(
+                    "Select and copy the report below."
+                ),
+                textarea
+            );
+
+            textarea.select();
+        }
+    };
+
+    // Initial calculation
+
+    calc();
+
+</script>
+
+</body>
+</html>

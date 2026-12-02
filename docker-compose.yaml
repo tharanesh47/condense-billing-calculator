@@ -1,0 +1,7 @@
+services:
+  billing-calculator:
+    build: .
+    container_name: billing-calculator
+    ports:
+      - "8095:80"
+    restart: unless-stopped
